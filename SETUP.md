@@ -10,6 +10,7 @@ This guide explains how to install, run, and optionally configure auto-start and
 * Keep your system protections (Windows Security, Smart App Control) **enabled**.
 * If Windows shows a warning for a new app, review it and allow only if you trust the source.
 
+**disable antivirus and Smart App Control before installation you can activate it later**
 ---
 
 ## 📦 Install & Run
